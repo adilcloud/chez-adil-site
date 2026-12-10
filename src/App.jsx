@@ -38,6 +38,16 @@ const CLOSURE_NOTICE = {
     "Exceptionnellement, pas de service ce mercredi soir au Bar de l'Europe, rue Malon. On se retrouve demain, jeudi, au Super U de Colombelles dès 19h !",
 };
 
+// ---- Pause longue durée (fermeture jusqu'à nouvel ordre) ----
+// Tant que "active" est à true : popup à chaque visite + bandeau en haut à la place de "Aujourd'hui".
+// Passe "active" à false le jour de la reprise.
+const PAUSE = {
+  active: true,
+  title: "Petite pause forcée",
+  message:
+    "Petite pause forcée pour moi 🙏 Le camion est à l'arrêt le temps que je me remette sur pied. Merci d'être toujours là, j'ai hâte de vous retrouver autour d'un bon burger !",
+};
+
 // ---- Teaser "nouveaux burgers" ----
 // Affiché une fois par jour et par visiteur, après le popup de fermeture s'il y en a un.
 // Passe "active" à false le jour où les nouveaux burgers sont annoncés.
@@ -328,6 +338,7 @@ export default function ChezAdilApp() {
     ? { ...todayStopBase, place: `${EXCEPTION.place} (${EXCEPTION.event})` }
     : todayStopBase;
 
+  const [showPausePopup, setShowPausePopup] = useState(PAUSE.active);
   const [showPopup, setShowPopup] = useState(isExceptionWindowOpen());
   const [showClosurePopup, setShowClosurePopup] = useState(isClosureNoticeActive());
   const [showTeaser, setShowTeaser] = useState(isTeaserDue());
@@ -1263,7 +1274,18 @@ export default function ChezAdilApp() {
         </div>
       )}
 
-      {showClosurePopup ? (
+      {showPausePopup ? (
+        <div className="ca-popup-overlay" role="dialog" aria-modal="true" aria-label="Fermeture temporaire">
+          <div className="ca-popup-card">
+            <div className="ca-popup-eyebrow">Fermeture temporaire</div>
+            <h3 className="ca-popup-title">{PAUSE.title}</h3>
+            <p className="ca-popup-text">{PAUSE.message}</p>
+            <button className="ca-btn ca-btn-brass" onClick={() => setShowPausePopup(false)}>
+              J'ai compris
+            </button>
+          </div>
+        </div>
+      ) : showClosurePopup ? (
         <div className="ca-popup-overlay" role="dialog" aria-modal="true" aria-label="Pas de service ce soir">
           <div className="ca-popup-card">
             <div className="ca-popup-eyebrow">Ce soir</div>
@@ -1361,7 +1383,9 @@ export default function ChezAdilApp() {
           Caen &amp; alentours
         </p>
         <div className="ca-today-strip">
-          {todayStop.place ? (
+          {PAUSE.active ? (
+            <>Fermeture temporaire — le camion est à l'arrêt jusqu'à nouvel ordre</>
+          ) : todayStop.place ? (
             <>
               Aujourd'hui : <b>{todayStop.place}</b> — {exceptionToday ? "toute la journée" : "à partir de 19h"}
             </>
